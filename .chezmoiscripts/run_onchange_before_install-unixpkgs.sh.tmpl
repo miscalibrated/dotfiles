@@ -19,23 +19,30 @@ os_release="$(cat /etc/os-release)"
         "procps-ng"
         "make"
         "glibc-langpack-en"
+        "gawk"
+        "libatomic"
         "mise"
     )
     # Amazon Linux 2023
     [[ "$os_release" =~ 'PLATFORM_ID="platform:al2023"' ]] && {
         # needed to add mise repo
-        dnf install --quiet --assumeyes dnf-plugins-core > /dev/null
+        sudo dnf install --quiet --assumeyes dnf-plugins-core > /dev/null
         # mise requires gpg-agent, AL2023 does not include it by default
         # swap gnupg2-minimal for the full gnupg2 package that includes gpg-agent
-        dnf swap --quiet --assumeyes gnupg2-minimal.x86_64 gnupg2.x86_64 > /dev/null
+        sudo dnf swap --quiet --assumeyes gnupg2-minimal.x86_64 gnupg2.x86_64 > /dev/null
         # swap curl-minimal for the full curl package to avoid dnf conflict
-        dnf swap --quiet --assumeyes curl-minimal.x86_64 curl.x86_64 > /dev/null
+        sudo dnf swap --quiet --assumeyes curl-minimal.x86_64 curl.x86_64 > /dev/null
         # default al2023 installs out of date bash-completion, xz is needed for manual install
-        dnf install --quiet --assumeyes xz > /dev/null
+        sudo dnf install --quiet --assumeyes xz > /dev/null
     }
     pkgs=("${commonpkgs[@]}" "${dnfpkgs[@]}")
-    dnf config-manager --quiet --add-repo "https://mise.jdx.dev/rpm/mise.repo" > /dev/null
-    dnf install --quiet --assumeyes "${pkgs[@]}" > /dev/null
+    # dnf5 (e.g. Fedora 41+) renamed --add-repo to the addrepo subcommand
+    if dnf --version | head -n1 | grep -q '^dnf5'; then
+        sudo dnf config-manager addrepo --quiet --from-repofile="https://mise.jdx.dev/rpm/mise.repo" > /dev/null
+    else
+        sudo dnf config-manager --quiet --add-repo "https://mise.jdx.dev/rpm/mise.repo" > /dev/null
+    fi
+    sudo dnf install --quiet --assumeyes "${pkgs[@]}" > /dev/null
     # manual instal of bash-completion in seperate conditional block so that all prereqs are installed first
     [[ "$os_release" =~ 'PLATFORM_ID="platform:al2023"' ]] && {
         bc_ver="2.16.0"
@@ -46,7 +53,7 @@ os_release="$(cat /etc/os-release)"
         cd bash-completion-${bc_ver}
         ./configure # > /dev/null
         make # > /dev/null
-        make install # > /dev/null
+        sudo make install # > /dev/null
     }
 }
 
@@ -56,16 +63,16 @@ os_release="$(cat /etc/os-release)"
         "gawk"
     )
     pkgs=("${commonpkgs[@]}" "${aptpkgs[@]}")
-    apt-get update --quiet --yes > /dev/null
-    apt-get install --quiet --yes "${pkgs[@]}" > /dev/null
-    install -dm 755 /etc/apt/keyrings
+    sudo apt-get update --quiet --yes > /dev/null
+    sudo apt-get install --quiet --yes "${pkgs[@]}" > /dev/null
+    sudo install -dm 755 /etc/apt/keyrings
     wget --quiet --output-document=- https://mise.jdx.dev/gpg-key.pub \
         | gpg --dearmor \
-        | tee /etc/apt/keyrings/mise-archive-keyring.gpg 1> /dev/null
+        | sudo tee /etc/apt/keyrings/mise-archive-keyring.gpg 1> /dev/null
     echo "deb [signed-by=/etc/apt/keyrings/mise-archive-keyring.gpg arch=amd64] https://mise.jdx.dev/deb stable main" \
-        | tee /etc/apt/sources.list.d/mise.list > /dev/null
-    apt-get update --quiet --yes > /dev/null
-    apt-get install --quiet --yes mise > /dev/null
+        | sudo tee /etc/apt/sources.list.d/mise.list > /dev/null
+    sudo apt-get update --quiet --yes > /dev/null
+    sudo apt-get install --quiet --yes mise > /dev/null
 }
 
 [[ ! $(command -v oh-my-posh) ]] && {
