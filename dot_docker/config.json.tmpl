@@ -1,7 +1,7 @@
 {
 	"auths": {},
 	"credsStore": "desktop",
-	"currentContext": "desktop-linux",
+	"currentContext": "{{ if eq .chezmoi.os "windows" }}desktop-linux{{ else }}default{{ end }}",
 	"plugins": {
 		"-x-cli-hints": {
 			"enabled": "true"
