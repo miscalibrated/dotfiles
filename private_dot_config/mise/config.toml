@@ -1,5 +1,5 @@
 [tools]
-# mise trust && mise install
+# installed by .chezmoiscripts/run_onchange_after_install-misetools.* whenever this file changes
 node = "latest"
 difftastic = "latest"
 bitwarden = "latest"
@@ -9,3 +9,8 @@ aws-cli = "latest"
 terraform = "latest"
 terraform-docs = "latest"
 usage = "latest"
+jq = "latest" # used by vscode-color
+atuin = "latest"
+oh-my-posh = "latest"
+# not on Windows: chezmoi runs its .ps1 scripts with pwsh there, so it's installed outside mise
+powershell = { version = "latest", os = ["linux", "macos"] }

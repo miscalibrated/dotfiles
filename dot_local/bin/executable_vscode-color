@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# vscode-color: set the Peacock color for the current git repo based on its remote.
+#
+# The color comes from ~/.config/vscode-color/colors if the remote is listed there,
+# otherwise from a hash of the remote, so each repo gets a stable color everywhere
+# (Windows, WSL, containers). Keep the hash logic in sync with vscode-color.ps1.
+#
+# Usage: vscode-color [-n|--dry-run] [-f|--force] [-q|--quiet]
+#   -n  print the remote and color, change nothing
+#   -f  write even if .vscode/settings.json is tracked by the repo
+#   -q  no output unless something goes wrong
+
+set -euo pipefail
+
+dry_run=false force=false quiet=false
+for arg in "$@"; do
+    case $arg in
+        -n | --dry-run) dry_run=true ;;
+        -f | --force) force=true ;;
+        -q | --quiet) quiet=true ;;
+        -h | --help) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 0 ;;
+        *) echo "vscode-color: unknown option: $arg" >&2; exit 2 ;;
+    esac
+done
+
+say() { $quiet || echo "$@"; }
+
+top=$(git rev-parse --show-toplevel 2>/dev/null) || {
+    echo "vscode-color: not in a git repo" >&2
+    exit 1
+}
+cd "$top"
+
+# Normalize the remote so ssh and https URLs give the same key:
+# git@github.com:Owner/Repo.git, https://github.com/owner/repo -> github.com/owner/repo
+if url=$(git remote get-url origin 2>/dev/null); then
+    key=$(printf '%s' "$url" | tr '[:upper:]' '[:lower:]' | sed -E \
+        -e 's#/+$##' -e 's#\.git$##' \
+        -e 's#^[a-z+]+://##' -e 's#^[^@/]+@##' \
+        -e 's#^([^/:]+):([0-9]+/)?#\1/#')
+else
+    key="local/$(basename "$top" | tr '[:upper:]' '[:lower:]')"
+fi
+
+color=""
+colors_file="${XDG_CONFIG_HOME:-$HOME/.config}/vscode-color/colors"
+if [[ -f $colors_file ]]; then
+    color=$(awk -v k="$key" '$1 == k { print $2; exit }' "$colors_file")
+fi
+
+if [[ -z $color ]]; then
+    # hue from the first 8 hex digits of md5(key), fixed saturation and lightness
+    if command -v md5sum >/dev/null; then
+        hash=$(printf '%s' "$key" | md5sum)
+    else
+        hash=$(printf '%s' "$key" | md5 -q)
+    fi
+    color=$(awk -v h="$((16#${hash:0:8} % 360))" 'BEGIN {
+        s = 0.6; l = 0.45
+        c = (1 - (2*l - 1 < 0 ? 1 - 2*l : 2*l - 1)) * s
+        hp = h / 60; m = hp - 2*int(hp/2) - 1
+        x = c * (1 - (m < 0 ? -m : m))
+        if (hp < 1) { r=c; g=x; b=0 } else if (hp < 2) { r=x; g=c; b=0 }
+        else if (hp < 3) { r=0; g=c; b=x } else if (hp < 4) { r=0; g=x; b=c }
+        else if (hp < 5) { r=x; g=0; b=c } else { r=c; g=0; b=x }
+        o = l - c/2
+        printf "#%02x%02x%02x", int((r+o)*255 + 0.5), int((g+o)*255 + 0.5), int((b+o)*255 + 0.5)
+    }')
+fi
+
+if $dry_run; then
+    echo "$key $color"
+    exit 0
+fi
+
+settings=".vscode/settings.json"
+
+if ! $force && git ls-files --error-unmatch "$settings" >/dev/null 2>&1; then
+    say "vscode-color: $settings is tracked by this repo, skipping (use --force to write anyway)"
+    exit 0
+fi
+
+if [[ -s $settings ]]; then
+    command -v jq >/dev/null || {
+        echo "vscode-color: jq is needed to update an existing $settings" >&2
+        exit 1
+    }
+    # jq can't parse comments or trailing commas, so a JSONC file is left alone
+    tmp=$(mktemp)
+    if ! jq --arg c "$color" '. + {"peacock.color": $c, "peacock.remoteColor": $c}' "$settings" >"$tmp" 2>/dev/null; then
+        rm -f "$tmp"
+        echo "vscode-color: couldn't parse $settings (comments?), left it unchanged" >&2
+        exit 1
+    fi
+    cat "$tmp" >"$settings"
+    rm -f "$tmp"
+else
+    mkdir -p .vscode
+    printf '{\n  "peacock.color": "%s",\n  "peacock.remoteColor": "%s"\n}\n' "$color" "$color" >"$settings"
+fi
+
+# keep the file out of git status
+if ! git check-ignore -q "$settings"; then
+    exclude=$(git rev-parse --git-path info/exclude)
+    mkdir -p "$(dirname "$exclude")"
+    echo "/$settings" >>"$exclude"
+fi
+
+say "$key -> $color"

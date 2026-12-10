@@ -1,11 +1,13 @@
 {{ if or (eq .chezmoi.os "linux") (eq .chezmoi.os "darwin") }}
 AppData
 Documents
+.wslconfig
+.local/bin/vscode-color.ps1
 {{ end }}
 {{ if eq .chezmoi.os "windows" }}
-AppData/Local/Microsoft/PowerToys/PowerToys Run
+.local/bin/vscode-color
 {{ end }}
 install.sh
+TODO.md
 *.env
 .env*
-nohup.out

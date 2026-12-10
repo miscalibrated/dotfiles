@@ -11,11 +11,11 @@ processors=4
 
 # Specify a custom Linux kernel to use with your installed distros. The default kernel used can be found at https://github.com/microsoft/WSL2-Linux-Kernel
 # Omit this option to use default
-kernel=C:\\Users\\cc\\wsl2-kernel\\bzImage-5.15.167-WSL2-custom
+# custom kernel built for experimenting with incus in WSL2
+#kernel=C:\\Users\\cc\\wsl2-kernel\\bzImage-5.15.167-WSL2-custom
 
-# Sets additional kernel parameters, in this case enabling older Linux base images such as Centos 6
-#kernelCommandLine = vsyscall=emulate
-kernelCommandLine = vsyscall=emulate kernelCommandLine=ipv6.disable=1
+# Sets additional kernel parameters, e.g. disable IPv6
+#kernelCommandLine = ipv6.disable=1
 
 # Sets amount of swap storage space to 8GB, default is 25% of available RAM
 swap=2GB

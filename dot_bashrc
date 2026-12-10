@@ -15,6 +15,19 @@ export LC_ALL=C.UTF-8
 export PATH=$PATH:$HOME/.local/bin
 [[ -f ~/.env ]] && source ~/.env
 
+if [[ "$TERM_PROGRAM" == "vscode" ]] && [[ "$REMOTE_CONTAINERS" == "true" ]]; then
+    if [[ ":$PATH:" != *":$HOME/bin:"* ]]; then
+        PATH="$HOME/bin:$PATH"
+    fi
+    if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+        PATH="$HOME/.local/bin:$PATH"
+    fi
+fi
+
+# Activate mise first: completions, oh-my-posh, atuin and gh below all come from it.
+# Tools are installed by chezmoi (run_onchange_after_install-misetools) when the config changes.
+[[ $(command -v mise) ]] && eval "$(mise activate bash)"
+
 # bash-completion usually installed in /usr/share/bash-completion/bash_completion
 # using /usr/local/share/bash-completion/bash_completion below because bash-completion
 # is installed from source in .chezmoiscripts/run_onchange_before_install-unixpkgs.sh.tmpl
@@ -45,22 +58,6 @@ required_content=$'*.env\n.env*'
         df::log "$HOME/.gitignore_global updated"
     }
 
-if [[ "$TERM_PROGRAM" == "vscode" ]] && [[ "$REMOTE_CONTAINERS" == "true" ]]; then
-    if [[ ":$PATH:" != *":$HOME/bin:"* ]]; then
-        PATH="$HOME/bin:$PATH"
-    fi
-    if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
-        PATH="$HOME/.local/bin:$PATH"
-    fi
-fi
-
-[[ $(command -v mise) ]] && {
-    df::log "configuring mise"
-    eval "$(mise activate bash)"
-    mise trust --silent --quiet
-    mise install --silent --quiet
-}
-
 # https://github.com/github/gh-copilot
 # example: gh copilot suggest "Install and configure git lfs"
 # example: gh copilot explain 'git lfs migrate import --everything --include="*.gz,*.png,*.jar"'
@@ -81,15 +78,11 @@ fi
     eval "$(oh-my-posh init bash --config ~/.oh-my-posh/custom.omp.json)"
 }
 
-[[ ! $(command -v atuin) ]] && {
-    source "$HOME/.atuin/bin/env"
-    df::log "atuin sourced"
-}
-
+# atuin init must come after ble.sh is sourced and before ble-attach
 [[ $(command -v atuin) ]] && {
     df::log "configuring atuin"
+    eval "$(atuin init bash)"
     [[ -n "$ATUIN_USERNAME" && -n "$ATUIN_PW" && -n "$ATUIN_KEY" ]] && {
-        eval "$(atuin init bash)"
         atuin login \
             --username "$ATUIN_USERNAME" \
             --password "$ATUIN_PW" \

@@ -3,6 +3,8 @@
 	email = connorcarnes@pm.me
 [init]
 	defaultBranch = main
+	# hooks/post-checkout sets the VS Code Peacock color on clone, see vscode-color
+	templateDir = ~/.config/git/template
 [core]
 	editor = code
     excludesfile = ~/.gitignore_global

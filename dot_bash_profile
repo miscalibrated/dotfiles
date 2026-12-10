@@ -8,13 +8,6 @@
 # shellcheck shell=bash
 # shellcheck source=/dev/null
 
-# Load configuration bulk from non-login shell.
-if [ -n "$BASH_VERSION" ]; then
-    if [ -f "$HOME/.bashrc" ]; then
-        . "$HOME/.bashrc"
-    fi
-fi
-
 # Set PATH so it includes user's private bins if they exist.
 if [ -d "$HOME/bin" ] ; then
     PATH="$HOME/bin:$PATH"
@@ -23,4 +16,9 @@ if [ -d "$HOME/.local/bin" ] ; then
     PATH="$HOME/.local/bin:$PATH"
 fi
 
-. "$HOME/.atuin/bin/env"
+# Load configuration bulk from non-login shell (after PATH, so mise activation in .bashrc wins).
+if [ -n "$BASH_VERSION" ]; then
+    if [ -f "$HOME/.bashrc" ]; then
+        . "$HOME/.bashrc"
+    fi
+fi

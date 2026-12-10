@@ -9,7 +9,7 @@
         "ExecutionPolicy": "RemoteSigned"
     },
     "ScriptBlockLogging": {
-        "EnableScriptBlockInvocationLogging": true,
+        "EnableScriptBlockInvocationLogging": false,
         "EnableScriptBlockLogging": true
     },
     "LogLevel": "verbose",

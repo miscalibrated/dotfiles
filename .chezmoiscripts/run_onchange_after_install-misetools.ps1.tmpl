@@ -1,0 +1,11 @@
+{{ if eq .chezmoi.os "windows" -}}
+# re-runs whenever the mise config changes:
+# config.toml hash: {{ include "private_dot_config/mise/config.toml" | sha256sum }}
+if (Get-Command mise -ErrorAction SilentlyContinue) {
+    mise trust --silent --quiet
+    mise install --silent --quiet
+}
+else {
+    Write-Warning 'mise not found, skipping mise install (install it with: winget install jdx.mise)'
+}
+{{ end -}}

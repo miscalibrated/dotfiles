@@ -50,29 +50,11 @@ if ($IsLinux -or $IsMacOS) {
     Remove-Variable PATH, NixProfiles, NixPathLines, Expressions
 }
 
-if (-not (Get-Command oh-my-posh -ErrorAction SilentlyContinue)) {
-    Write-Verbose 'oh-my-posh command not found'
-    if ($IsLinux -or $IsMacOS) {
-        if (-not (Test-Path nohup.out)) {
-            Write-Verbose 'Executing: Start-Process nohup pwsh -NoProfile -c bash -i'
-            # .bashrc will install oh-my-posh
-            Start-Process nohup 'pwsh -NoProfile -c "bash -i"'
-        }
-        else {
-            $Content = Get-Content nohup.out
-            $InstallComplete = [bool]($Content | Select-String -Pattern '🚀 Installation complete.')
-            if ($InstallComplete) {
-                Write-Verbose 'oh-my-posh installed and available on path'
-            }
-            else {
-                Write-Warning 'oh-my-posh installation in progress...'
-            }
-        }
-
-    }
-    if ($IsWindows) {
-        Write-Warning 'Update profile.ps1 to install oh-my-posh on Windows'
-    }
+# Activate mise before anything that uses tools it installs (oh-my-posh, atuin, gh, ...).
+# Tools are installed by chezmoi (run_onchange_after_install-misetools) when the config changes.
+if (Get-Command mise -ErrorAction SilentlyContinue) {
+    Write-Verbose 'activating mise'
+    mise activate pwsh | Out-String | Invoke-Expression
 }
 
 if (Get-Command chezmoi -ErrorAction SilentlyContinue) {
@@ -129,6 +111,12 @@ if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
 }
 else {
     Write-Warning 'oh-my-posh command not found'
+}
+
+# vscode-color: Peacock color per git remote (on Linux the bash version is on PATH)
+$VSCodeColorScript = Join-Path $HOME '.local/bin/vscode-color.ps1'
+if ($IsWindows -and (Test-Path $VSCodeColorScript)) {
+    Set-Alias -Name vscode-color -Value $VSCodeColorScript
 }
 
 if (Test-Path $env:CHEZMOI_PATH -ErrorAction Ignore) {

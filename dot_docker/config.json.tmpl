@@ -1,19 +1,10 @@
+{{- $wsl := and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
 {
 	"auths": {},
+{{- if eq .chezmoi.os "windows" }}
 	"credsStore": "desktop",
-	"currentContext": "{{ if eq .chezmoi.os "windows" }}desktop-linux{{ else }}default{{ end }}",
-	"plugins": {
-		"-x-cli-hints": {
-			"enabled": "true"
-		},
-		"debug": {
-			"hooks": "exec"
-		},
-		"scout": {
-			"hooks": "pull,buildx build"
-		}
-	},
-	"features": {
-		"hooks": "true"
-	}
+{{- else if $wsl }}
+	"credsStore": "desktop.exe",
+{{- end }}
+	"currentContext": "{{ if eq .chezmoi.os "windows" }}desktop-linux{{ else }}default{{ end }}"
 }

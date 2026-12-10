@@ -1,0 +1,5 @@
+# Peacock color overrides for vscode-color.
+# One per line: <remote> <color>. The remote is normalized: lowercase, no scheme,
+# user or .git, e.g. github.com/owner/repo. Run `vscode-color -n` in a repo to see its key.
+# Repos not listed get a color from a hash of the remote.
+github.com/miscalibrated/dotfiles #8465f6

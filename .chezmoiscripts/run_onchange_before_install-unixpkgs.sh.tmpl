@@ -15,7 +15,6 @@ os_release="$(cat /etc/os-release)"
 [[ $(command -v dnf) ]] && {
     dnfpkgs=(
         "findutils"
-        "https://github.com/PowerShell/PowerShell/releases/download/v7.5.0/powershell-7.5.0-1.rh.x86_64.rpm"
         "procps-ng"
         "make"
         "glibc-langpack-en"
@@ -47,13 +46,17 @@ os_release="$(cat /etc/os-release)"
     [[ "$os_release" =~ 'PLATFORM_ID="platform:al2023"' ]] && {
         bc_ver="2.16.0"
         bc_url="https://github.com/scop/bash-completion/releases/download/${bc_ver}/bash-completion-${bc_ver}.tar.xz"
-        bc_dir="bash-completion-${bc_ver}"
-        wget "${bc_url}"
-        tar xf bash-completion-${bc_ver}.tar.xz
-        cd bash-completion-${bc_ver}
-        ./configure # > /dev/null
-        make # > /dev/null
-        sudo make install # > /dev/null
+        bc_tmp="$(mktemp -d)"
+        (
+            cd "$bc_tmp" &&
+                wget --quiet "${bc_url}" &&
+                tar xf "bash-completion-${bc_ver}.tar.xz" &&
+                cd "bash-completion-${bc_ver}" &&
+                ./configure > /dev/null &&
+                make > /dev/null &&
+                sudo make install > /dev/null
+        )
+        rm -rf "$bc_tmp"
     }
 }
 
@@ -61,6 +64,7 @@ os_release="$(cat /etc/os-release)"
     aptpkgs=(
         "gpg"
         "gawk"
+        "make"
     )
     pkgs=("${commonpkgs[@]}" "${aptpkgs[@]}")
     sudo apt-get update --quiet --yes > /dev/null
@@ -69,40 +73,22 @@ os_release="$(cat /etc/os-release)"
     wget --quiet --output-document=- https://mise.jdx.dev/gpg-key.pub \
         | gpg --dearmor \
         | sudo tee /etc/apt/keyrings/mise-archive-keyring.gpg 1> /dev/null
-    echo "deb [signed-by=/etc/apt/keyrings/mise-archive-keyring.gpg arch=amd64] https://mise.jdx.dev/deb stable main" \
+    echo "deb [signed-by=/etc/apt/keyrings/mise-archive-keyring.gpg arch=$(dpkg --print-architecture)] https://mise.jdx.dev/deb stable main" \
         | sudo tee /etc/apt/sources.list.d/mise.list > /dev/null
     sudo apt-get update --quiet --yes > /dev/null
     sudo apt-get install --quiet --yes mise > /dev/null
 }
 
-[[ ! $(command -v oh-my-posh) ]] && {
-    curl --silent https://ohmyposh.dev/install.sh | bash -s > /dev/null
-}
+# oh-my-posh, atuin and powershell come from mise (private_dot_config/mise/config.toml)
 
+# ble.sh isn't in mise's registry
 blesh_path="$HOME/.local/share/blesh/ble.sh"
-[[ ! -d "$blesh_path" ]] && {
-    args+=( --recursive )
-    args+=( --depth 1 )
-    args+=( --shallow-submodules )
-    args+=( --quiet )
-    args+=( "https://github.com/akinomyoga/ble.sh.git" )
-    git clone "${args[@]}" > /dev/null
-    unset args
-    make --silent --directory=ble.sh install PREFIX=~/.local
-}
-
-[[ ! $(command -v atuin) ]] && {
-    # https://docs.atuin.sh/guide/installation/
-    atuin_installer="https://github.com/atuinsh/atuin/releases/latest/download/atuin-installer.sh"
-    args+=( --proto '=https' )
-    args+=( --tlsv1.2 )
-    args+=( --location )
-    args+=( --silent )
-    args+=( --show-error )
-    args+=(  --fail )
-    args+=( "$atuin_installer" )
-    curl "${args[@]}" | sh
-    unset args
+[[ ! -f "$blesh_path" ]] && {
+    blesh_tmp="$(mktemp -d)"
+    git clone --recursive --depth 1 --shallow-submodules --quiet \
+        https://github.com/akinomyoga/ble.sh.git "$blesh_tmp/ble.sh" &&
+        make --silent --directory="$blesh_tmp/ble.sh" install PREFIX="$HOME/.local"
+    rm -rf "$blesh_tmp"
 }
 
 {{ else if eq .chezmoi.os "darwin" -}}
