@@ -29,6 +29,7 @@ Repo notes only. Listed in `.chezmoiignore`, so chezmoi doesn't deploy it.
 
 - [ ] `chezmoi diff` fails with `fatal: difftool requires worktree or --no-index`, caused by the `[diff]` git difftool config in `.chezmoi.toml.tmpl`.
 - [ ] Review `install.sh`.
+- [ ] Rename `dot_docker` to `private_dot_docker` so `~/.docker` is `0700`. `config.json` stores registry logins under `auths` when no credential helper handles them.
 - [ ] Delete the leftover `~/.wslconfig` in the Linux home. `.wslconfig` is now ignored on Linux, and nothing reads it there.
 
 ## VS Code
