@@ -81,10 +81,10 @@
   "terminal.integrated.defaultProfile.linux": "bash",
   "terminal.integrated.profiles.linux": {
     "pwsh": {
-      "path": "/usr/bin/pwsh"
+      "path": "${env:HOME}/.local/share/mise/shims/pwsh"
     },
     "pwshnop": {
-      "path": "/usr/bin/pwsh",
+      "path": "${env:HOME}/.local/share/mise/shims/pwsh",
       "args": ["-NoProfile"]
     },
     "bash": {
@@ -114,7 +114,6 @@
   "powershell.codeFormatting.useCorrectCasing": true,
   "powershell.codeFormatting.pipelineIndentationStyle": "IncreaseIndentationForFirstPipeline",
   "powershell.codeFormatting.useConstantStrings": true,
-  "powershell.cwd": "c:\\code",
   "powershell.integratedConsole.suppressStartupBanner": true,
   "powershell.scriptAnalysis.settingsPath": "PSScriptAnalyzerSettings.psd1",
   //python
@@ -185,7 +184,7 @@
     "editor.tabSize": 4,
     "editor.formatOnType": true,
     "editor.formatOnSave": true,
-    "editor.defaultFormatter": "ms-python.python"
+    "editor.defaultFormatter": "ms-python.autopep8"
   },
   "[powershell]": {
     "editor.tabSize": 4,
@@ -281,7 +280,7 @@
   },
   "hediet.vscode-drawio.resizeImages": true,
   // DOTFILES
-  "dotfiles.repository": "connorcarnes/dotfiles",
+  "dotfiles.repository": "https://github.com/miscalibrated/dotfiles",
   "dotfiles.targetPath": "~/.local/share/chezmoi",
   //"dotfiles.installCommand": ""
   // EXTENSIONS

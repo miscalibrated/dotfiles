@@ -4,6 +4,10 @@
 if (Get-Command mise -ErrorAction SilentlyContinue) {
     mise trust --silent --quiet
     mise install --silent --quiet
+    # MISE_SHELL is set by `mise activate`; unset means this shell can't see the tools yet
+    if (-not $env:MISE_SHELL) {
+        Write-Warning 'mise: open a new shell to pick up the tools'
+    }
 }
 else {
     Write-Warning 'mise not found, skipping mise install (install it with: winget install jdx.mise)'

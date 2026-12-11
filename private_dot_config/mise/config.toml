@@ -12,5 +12,6 @@ usage = "latest"
 jq = "latest" # used by vscode-color
 atuin = "latest"
 oh-my-posh = "latest"
+claude-code = "latest" # log in once per machine by running `claude`
 # not on Windows: chezmoi runs its .ps1 scripts with pwsh there, so it's installed outside mise
 powershell = { version = "latest", os = ["linux", "macos"] }

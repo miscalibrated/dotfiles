@@ -1,0 +1,18 @@
+{{- /* Atuin's Claude Code integration (from `atuin setup`) is added when atuin is on PATH. */ -}}
+{{- $settings := dict
+    "theme" "auto"
+    "pluginConfigs" (dict
+        "cc-plugin-agents-md@builtin" (dict "options" (dict "instructionFiles" "claude-md-and-agents-md"))) -}}
+{{- $atuin := lookPath "atuin" -}}
+{{- if $atuin -}}
+{{-   $hook := list (dict "matcher" "^(Bash|PowerShell)$" "hooks" (list (dict "type" "command" "command" (printf "%s hook claude-code" $atuin)))) -}}
+{{-   $sessionHook := list (dict "matcher" ".*" "hooks" (list (dict "type" "command" "command" (printf "%s hook claude-code" $atuin)))) -}}
+{{-   $_ := set $settings "hooks" (dict "PreToolUse" $hook "PostToolUse" $hook "PostToolUseFailure" $hook "SessionStart" $sessionHook) -}}
+{{-   $builds := glob (joinPath .chezmoi.homeDir ".atuin/integrations/ai-harness/claude-code/*/build") -}}
+{{-   if $builds -}}
+{{-     $_ := set $settings "enabledPlugins" (dict "atuin@atuin-local" true) -}}
+{{-     $_ := set $settings "extraKnownMarketplaces" (dict "atuin-local" (dict "source" (dict "source" "directory" "path" (last $builds)))) -}}
+{{-     $_ := set $settings.pluginConfigs "atuin@atuin-local" (dict "options" (dict "atuinPath" $atuin)) -}}
+{{-   end -}}
+{{- end -}}
+{{ toPrettyJson $settings }}

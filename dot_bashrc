@@ -24,17 +24,18 @@ if [[ "$TERM_PROGRAM" == "vscode" ]] && [[ "$REMOTE_CONTAINERS" == "true" ]]; th
     fi
 fi
 
-# Activate mise first: completions, oh-my-posh, atuin and gh below all come from it.
+# Activate mise first: completions, oh-my-posh and atuin below come from it.
 # Tools are installed by chezmoi (run_onchange_after_install-misetools) when the config changes.
 [[ $(command -v mise) ]] && eval "$(mise activate bash)"
 
 # bash-completion usually installed in /usr/share/bash-completion/bash_completion
 # using /usr/local/share/bash-completion/bash_completion below because bash-completion
 # is installed from source in .chezmoiscripts/run_onchange_before_install-unixpkgs.sh.tmpl
-[[ -f /usr/local/share/bash-completion/bash_completion ]] && {
+if [[ -f /usr/local/share/bash-completion/bash_completion ]]; then
     source /usr/local/share/bash-completion/bash_completion
-    # [[ -f /usr/share/bash-completion/bash_completion ]] && source /usr/share/bash-completion/bash_completion
-}
+elif [[ -f /usr/share/bash-completion/bash_completion ]]; then
+    source /usr/share/bash-completion/bash_completion
+fi
 
 [[ -f ~/.bash_functions ]] && source ~/.bash_functions
 [[ -f ~/.bash_aliases ]] && source ~/.bash_aliases
@@ -58,21 +59,6 @@ required_content=$'*.env\n.env*'
         df::log "$HOME/.gitignore_global updated"
     }
 
-# https://github.com/github/gh-copilot
-# example: gh copilot suggest "Install and configure git lfs"
-# example: gh copilot explain 'git lfs migrate import --everything --include="*.gz,*.png,*.jar"'
-# ghcs and ghce instead of gh copilot suggest and gh copilot explain
-[[ $(command -v gh) && -n "$GH_TOKEN" ]] && {
-    df::log "configuring gh"
-    echo $GH_TOKEN | gh auth login --with-token > /dev/null
-    gh_copilot_installed=$(gh extension list | grep 'github/gh-copilot')
-    [[ ! $gh_copilot_installed ]] && {
-        df::log "configuring gh-copilot"
-        gh extension install github/gh-copilot > /dev/null
-        eval "$(gh copilot alias -- bash)"
-    }
-}
-
 [[ $(command -v oh-my-posh) ]] && {
     df::log "configuring oh-my-posh"
     eval "$(oh-my-posh init bash --config ~/.oh-my-posh/custom.omp.json)"
@@ -82,14 +68,13 @@ required_content=$'*.env\n.env*'
 [[ $(command -v atuin) ]] && {
     df::log "configuring atuin"
     eval "$(atuin init bash)"
-    [[ -n "$ATUIN_USERNAME" && -n "$ATUIN_PW" && -n "$ATUIN_KEY" ]] && {
-        atuin login \
-            --username "$ATUIN_USERNAME" \
-            --password "$ATUIN_PW" \
-            --key "$ATUIN_KEY" \
-            > /dev/null
-        atuin sync
-    }
+    # logged in: legacy session file, or an Atuin Hub session stored in meta.db
+    atuin_data="${XDG_DATA_HOME:-$HOME/.local/share}/atuin"
+    if [[ ! -f "$atuin_data/session" ]] &&
+        ! grep --quiet --fixed-strings --no-messages hub_session "$atuin_data/meta.db"; then
+        echo "atuin: not logged in to sync. Run: atuin login" >&2
+    fi
+    unset atuin_data
 }
 
 # https://github.com/akinomyoga/ble.sh?tab=readme-ov-file#13-set-up-bashrc

@@ -113,6 +113,11 @@ else {
     Write-Warning 'oh-my-posh command not found'
 }
 
+if (Get-Command atuin -ErrorAction SilentlyContinue) {
+    Write-Verbose 'initializing atuin'
+    atuin init powershell | Out-String | Invoke-Expression
+}
+
 # vscode-color: Peacock color per git remote (on Linux the bash version is on PATH)
 $VSCodeColorScript = Join-Path $HOME '.local/bin/vscode-color.ps1'
 if ($IsWindows -and (Test-Path $VSCodeColorScript)) {

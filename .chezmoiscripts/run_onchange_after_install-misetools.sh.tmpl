@@ -4,6 +4,10 @@
 # config.toml hash: {{ include "private_dot_config/mise/config.toml" | sha256sum }}
 if command -v mise >/dev/null; then
     mise trust --silent --quiet && mise install --silent --quiet
+    # MISE_SHELL is set by `mise activate`; unset means this shell can't see the tools yet
+    if [[ -z "${MISE_SHELL-}" ]]; then
+        echo "mise: open a new shell to pick up the tools" >&2
+    fi
 else
     echo "mise not found, skipping mise install" >&2
 fi

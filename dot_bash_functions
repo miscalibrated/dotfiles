@@ -44,7 +44,41 @@ function df::glog() {
 }
 
 function df::gacp() {
-  local msg=${1:?"commit message is required"}
-  local branch=$(git symbolic-ref --short HEAD)
-  git add . && git commit -m "$msg" && git push origin $(git symbolic-ref --short HEAD)
+    function _usage() {
+        cat <<-'EOF'
+	Usage: df::gacp MESSAGE
+	
+	Description:
+	    Stage all changes, commit them with MESSAGE, and push the current branch to origin.
+	
+	Output:
+	    Output of git commit and git push.
+	
+	Parameters:
+	    MESSAGE       Commit message
+	    -h, --help    Print this usage
+	
+	Example:
+	    Commit and push everything in the current repo.
+	
+	    df::gacp "update bashrc"
+	EOF
+    }
+
+    if [[ "${1:-}" =~ ^(-h|--help)$ ]]; then
+        _usage
+        return 0
+    fi
+
+    # Required parameters
+    if (( $# < 1 )); then
+        _usage >&2
+        return 1
+    fi
+
+    local _message _branch
+    _message="$1"
+    _branch=$(git symbolic-ref --short HEAD) || return 1
+
+    git add . && git commit --message "$_message" && git push origin "$_branch"
 }

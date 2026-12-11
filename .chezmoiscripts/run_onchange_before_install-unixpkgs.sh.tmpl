@@ -1,6 +1,15 @@
 {{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
 
+# run as root without sudo (e.g. containers that run as root and don't install sudo)
+function _sudo() {
+    if (( EUID == 0 )); then
+        "$@"
+    else
+        sudo "$@"
+    fi
+}
+
 commonpkgs=(
     "bash-completion"
     "git"
@@ -20,28 +29,29 @@ os_release="$(cat /etc/os-release)"
         "glibc-langpack-en"
         "gawk"
         "libatomic"
+        "libicu" # needed by pwsh (installed by mise)
         "mise"
     )
     # Amazon Linux 2023
     [[ "$os_release" =~ 'PLATFORM_ID="platform:al2023"' ]] && {
         # needed to add mise repo
-        sudo dnf install --quiet --assumeyes dnf-plugins-core > /dev/null
+        _sudo dnf install --quiet --assumeyes dnf-plugins-core > /dev/null
         # mise requires gpg-agent, AL2023 does not include it by default
         # swap gnupg2-minimal for the full gnupg2 package that includes gpg-agent
-        sudo dnf swap --quiet --assumeyes gnupg2-minimal.x86_64 gnupg2.x86_64 > /dev/null
+        _sudo dnf swap --quiet --assumeyes gnupg2-minimal.x86_64 gnupg2.x86_64 > /dev/null
         # swap curl-minimal for the full curl package to avoid dnf conflict
-        sudo dnf swap --quiet --assumeyes curl-minimal.x86_64 curl.x86_64 > /dev/null
+        _sudo dnf swap --quiet --assumeyes curl-minimal.x86_64 curl.x86_64 > /dev/null
         # default al2023 installs out of date bash-completion, xz is needed for manual install
-        sudo dnf install --quiet --assumeyes xz > /dev/null
+        _sudo dnf install --quiet --assumeyes xz > /dev/null
     }
     pkgs=("${commonpkgs[@]}" "${dnfpkgs[@]}")
     # dnf5 (e.g. Fedora 41+) renamed --add-repo to the addrepo subcommand
     if dnf --version | head -n1 | grep -q '^dnf5'; then
-        sudo dnf config-manager addrepo --quiet --from-repofile="https://mise.jdx.dev/rpm/mise.repo" > /dev/null
+        _sudo dnf config-manager addrepo --quiet --from-repofile="https://mise.jdx.dev/rpm/mise.repo" > /dev/null
     else
-        sudo dnf config-manager --quiet --add-repo "https://mise.jdx.dev/rpm/mise.repo" > /dev/null
+        _sudo dnf config-manager --quiet --add-repo "https://mise.jdx.dev/rpm/mise.repo" > /dev/null
     fi
-    sudo dnf install --quiet --assumeyes "${pkgs[@]}" > /dev/null
+    _sudo dnf install --quiet --assumeyes "${pkgs[@]}" > /dev/null
     # manual instal of bash-completion in seperate conditional block so that all prereqs are installed first
     [[ "$os_release" =~ 'PLATFORM_ID="platform:al2023"' ]] && {
         bc_ver="2.16.0"
@@ -54,7 +64,7 @@ os_release="$(cat /etc/os-release)"
                 cd "bash-completion-${bc_ver}" &&
                 ./configure > /dev/null &&
                 make > /dev/null &&
-                sudo make install > /dev/null
+                _sudo make install > /dev/null
         )
         rm -rf "$bc_tmp"
     }
@@ -67,29 +77,29 @@ os_release="$(cat /etc/os-release)"
         "make"
     )
     pkgs=("${commonpkgs[@]}" "${aptpkgs[@]}")
-    sudo apt-get update --quiet --yes > /dev/null
-    sudo apt-get install --quiet --yes "${pkgs[@]}" > /dev/null
-    sudo install -dm 755 /etc/apt/keyrings
+    _sudo apt-get update --quiet --yes > /dev/null
+    _sudo apt-get install --quiet --yes "${pkgs[@]}" > /dev/null
+    _sudo install -dm 755 /etc/apt/keyrings
     wget --quiet --output-document=- https://mise.jdx.dev/gpg-key.pub \
         | gpg --dearmor \
-        | sudo tee /etc/apt/keyrings/mise-archive-keyring.gpg 1> /dev/null
+        | _sudo tee /etc/apt/keyrings/mise-archive-keyring.gpg 1> /dev/null
     echo "deb [signed-by=/etc/apt/keyrings/mise-archive-keyring.gpg arch=$(dpkg --print-architecture)] https://mise.jdx.dev/deb stable main" \
-        | sudo tee /etc/apt/sources.list.d/mise.list > /dev/null
-    sudo apt-get update --quiet --yes > /dev/null
-    sudo apt-get install --quiet --yes mise > /dev/null
+        | _sudo tee /etc/apt/sources.list.d/mise.list > /dev/null
+    _sudo apt-get update --quiet --yes > /dev/null
+    _sudo apt-get install --quiet --yes mise > /dev/null
 }
 
 # oh-my-posh, atuin and powershell come from mise (private_dot_config/mise/config.toml)
 
 # ble.sh isn't in mise's registry
 blesh_path="$HOME/.local/share/blesh/ble.sh"
-[[ ! -f "$blesh_path" ]] && {
+if [[ ! -f "$blesh_path" ]]; then
     blesh_tmp="$(mktemp -d)"
     git clone --recursive --depth 1 --shallow-submodules --quiet \
         https://github.com/akinomyoga/ble.sh.git "$blesh_tmp/ble.sh" &&
         make --silent --directory="$blesh_tmp/ble.sh" install PREFIX="$HOME/.local"
     rm -rf "$blesh_tmp"
-}
+fi
 
 {{ else if eq .chezmoi.os "darwin" -}}
 #!/bin/bash

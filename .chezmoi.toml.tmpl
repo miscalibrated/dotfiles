@@ -26,4 +26,4 @@ args = ["exec", "powershell", "--", "pwsh", "-NoProfile"]
 
 [diff]
 command = "git"
-args = ["difftool", "--no-prompt", "--", "{{`{{ .Destination }}`}}", "{{`{{ .Target }}`}}"]
+args = ["difftool", "--no-prompt", "--no-index", "--", "{{`{{ .Destination }}`}}", "{{`{{ .Target }}`}}"]

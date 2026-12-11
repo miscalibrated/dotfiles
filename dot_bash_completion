@@ -35,11 +35,17 @@
 base_dir="$HOME/.local/share/bash-completion/completions"
 mkdir -p "${base_dir}"
 
+# Generated completion files start with "# <tool --version>" and are
+# regenerated when the installed version changes.
+
 # https://docs.atuin.sh/reference/gen-completions/
 [[ $(command -v atuin) ]] && {
     completion_file="${base_dir}/atuin.bash"
-    [[ ! -f "${completion_file}" ]] && {
-        atuin gen-completions --shell bash --out-dir "${base_dir}"
+    completion_version="# $(atuin --version)"
+    completion_stamp=""
+    [[ -f "${completion_file}" ]] && IFS= read -r completion_stamp < "${completion_file}"
+    [[ "${completion_stamp}" != "${completion_version}" ]] && {
+        { echo "${completion_version}"; atuin gen-completions --shell bash; } > "${completion_file}"
     }
     source "${completion_file}"
 }
@@ -47,8 +53,11 @@ mkdir -p "${base_dir}"
 # https://mise.jdx.dev/cli/completion.html
 [[ $(command -v mise) ]] && {
     completion_file="${base_dir}/mise.bash"
-    [[ ! -f "${completion_file}" ]] && {
-        mise completion bash > "${completion_file}"
+    completion_version="# $(mise --version 2>/dev/null)"
+    completion_stamp=""
+    [[ -f "${completion_file}" ]] && IFS= read -r completion_stamp < "${completion_file}"
+    [[ "${completion_stamp}" != "${completion_version}" ]] && {
+        { echo "${completion_version}"; mise completion bash 2>/dev/null; } > "${completion_file}"
     }
     source "${completion_file}"
 }
