@@ -6,6 +6,8 @@ Documents
 {{ end }}
 {{ if eq .chezmoi.os "windows" }}
 .local/bin/vscode-color
+# Docker Desktop writes and updates this file itself on Windows
+.docker/config.json
 {{ end }}
 install.sh
 TODO.md
