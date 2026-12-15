@@ -1,0 +1,26 @@
+name: dispatch-devcontainers
+
+# Tells cattledrive/devcontainers to open a PR pinning its images to this commit.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          client-id: ${{ vars.CATTLEDRIVE_DEVCONTAINERS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CATTLEDRIVE_DEVCONTAINERS_APP_PRIVATE_KEY }}
+          owner: cattledrive
+          repositories: devcontainers
+
+      - name: Send dotfiles-updated
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: gh api repos/cattledrive/devcontainers/dispatches --field event_type=dotfiles-updated
