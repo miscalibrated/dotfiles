@@ -13,22 +13,37 @@
 #>
 
 function Install-DefaultPSResources {
+    # Microsoft Artifact Registry is a default repository from PSResourceGet v1.3.0-preview1
+    # (https://learn.microsoft.com/en-us/powershell/gallery/powershellget/supported-repositories).
+    # Versions without Register-PSResourceRepository -MicrosoftArtifactRegistry register it by URI instead;
+    # versions with the switch reject registering it by name.
+    if (-not (Get-PSResourceRepository -Name MicrosoftArtifactRegistry -ErrorAction SilentlyContinue)) {
+        if ((Get-Command Register-PSResourceRepository).Parameters.ContainsKey('MicrosoftArtifactRegistry')) {
+            Register-PSResourceRepository -MicrosoftArtifactRegistry
+        }
+        else {
+            Register-PSResourceRepository -Name MicrosoftArtifactRegistry -Uri 'https://mcr.microsoft.com/' -ApiVersion ContainerRegistry -Priority 40 -Trusted
+        }
+    }
+    Set-PSResourceRepository -Name MicrosoftArtifactRegistry -Trusted -Confirm:$false
     Set-PSResourceRepository -Name PSGallery -Trusted -Confirm:$false
     $PSScriptPath = (Get-Item $MyInvocation.ScriptName).FullName
     $Commands = @()
+    # PSReadLine and Microsoft.PowerShell.PSResourceGet ship with PowerShell 7, so they aren't listed.
+    # Entries without a version install the latest release.
     $PSResources = @{
-        'Microsoft.PowerShell.PSResourceGet'    = @{version = '[0.0.0.1, ]' }
-        'Microsoft.WinGet.Configuration'        = @{version = '[0.0.0.1, ]' }
-        'Microsoft.PowerShell.SecretManagement' = @{version = '[0.0.0.1, ]' }
-        'Microsoft.PowerShell.SecretStore'      = @{version = '[0.0.0.1, ]' }
-        'posh-git'                              = @{version = '[0.0.0.1, ]' }
-        'PSReadLine'                            = @{version = '[0.0.0.1, ]' ; PreRelease = 'true' ; Reinstall = 'true' }
-        'Pester'                                = @{version = '[0.0.0.1, ]' }
-        'Terminal-Icons'                        = @{version = '[0.0.0.1, ]' }
-        'PSScriptAnalyzer'                      = @{version = '[0.0.0.1, ]' }
-        'InvokeBuild'                           = @{version = '[0.0.0.1, ]' }
-        'SecretManagement.Warden'               = @{version = '[0.0.0.1, ]' }
-        'ProfileAsync'                          = @{version = '[0.0.0.1, ]' }
+        'Microsoft.PowerShell.SecretManagement' = @{}
+        'Microsoft.PowerShell.SecretStore'      = @{}
+        'posh-git'                              = @{}
+        'Pester'                                = @{}
+        'Terminal-Icons'                        = @{}
+        'PSScriptAnalyzer'                      = @{}
+        'InvokeBuild'                           = @{}
+        'SecretManagement.Warden'               = @{}
+        'ProfileAsync'                          = @{}
+    }
+    if ($IsWindows) {
+        $PSResources['Microsoft.WinGet.Configuration'] = @{}
     }
     $ToInstall = $PSResources.Keys |
         Where-Object {
@@ -40,11 +55,14 @@ function Install-DefaultPSResources {
         $Version = $PSResources[$_].version
         $Reinstall = $PSResources[$_].Reinstall
         $PreRelease = $PSResources[$_].PreRelease
-        $Command = "Install-PSResource -Name $Name -Version '$Version'"
+        $Command = "Install-PSResource -Name $Name"
+        if ($Version) { $Command += " -Version '$Version'" }
         if ($Reinstall) { $Command += ' -Reinstall' }
         if ($PreRelease) { $Command += ' -Prerelease' }
         #$Commands += "try { $Command -ErrorAction Stop } catch { Write-Error -Message '$Error[] $($PSScriptPath)' }"
-        $Commands += "try { $Command -ErrorAction Stop } catch { `$msg = '$($PSScriptPath) ' + `$_ ; Write-Error -Message `$msg}"
+        # Install-PSResource doesn't fall back to the next repository when a package isn't found,
+        # so try Microsoft Artifact Registry first, then PSGallery.
+        $Commands += "try { $Command -Repository MicrosoftArtifactRegistry -ErrorAction Stop } catch { try { $Command -Repository PSGallery -ErrorAction Stop } catch { `$msg = '$($PSScriptPath) ' + `$_ ; Write-Error -Message `$msg} }"
     }
     if (-not $Commands) {
         Write-Verbose 'No modules to install'

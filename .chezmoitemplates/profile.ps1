@@ -78,7 +78,7 @@ if (Get-Command chezmoi -ErrorAction SilentlyContinue) {
 #     }
 # }
 
-if (Get-InstalledPSResource -Name 'PSReadLine' -ErrorAction SilentlyContinue) {
+if (Get-Module -ListAvailable -Name 'PSReadLine') {
     Write-Verbose 'Configuring PSReadLine'
     $Splat = @{
         EditMode            = 'Windows'
