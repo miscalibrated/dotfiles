@@ -9,6 +9,7 @@ aws-cli = "latest"
 terraform = "latest"
 terraform-docs = "latest"
 usage = "latest"
+uv = "latest"
 jq = "latest" # used by vscode-color
 atuin = "latest"
 oh-my-posh = "latest"
