@@ -1,6 +1,8 @@
 {{- $wsl := and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
 {
-	"auths": {},
+	"auths": {
+		"ghcr.io": {}
+	},
 {{- if eq .chezmoi.os "windows" }}
 	"credsStore": "desktop",
 {{- else if $wsl }}
