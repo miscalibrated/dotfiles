@@ -45,6 +45,8 @@ fi
 # https://github.com/akinomyoga/ble.sh/discussions/254
 blesh_path="$HOME/.local/share/blesh/ble.sh"
 [[ -e "$blesh_path" ]] && {
+    # some containers pass HOSTNAME="" in the environment, which stops bash from setting it
+    [[ -n "${HOSTNAME:-}" ]] || HOSTNAME="$(uname -n)"
     source "$blesh_path" --noattach
     df::log "ble.sh sourced"
 }
