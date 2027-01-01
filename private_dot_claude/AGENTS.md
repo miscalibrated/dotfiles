@@ -22,12 +22,7 @@
 - When two things must be identical (e.g., a block copied between files), make them identical. Don't narrate the why, how, or verification steps.
 - If the change is larger than or different from what I asked for, say so in one sentence.
 - Otherwise report only blockers, failures, and actions I must take.
-- PR descriptions: a one-sentence summary naming the component and the issue in plain words (e.g. "Fix SELinux boot failure on Incus Fedora VMs"), then up to four bullets:
-  - Problem: what broke, with a short snippet of the actual error.
-  - Cause: why it broke.
-  - Fix: what the change does, naming the tool and the full repo path of the files that carry it.
-  - Validation: how it was tested and the result (e.g. "confirmed the error didn't recur").
-- PR descriptions leave out step-by-step narration, end-state inventories, failed attempts, and file-by-file lists.
+- PR descriptions: open with one sentence naming the component and what the PR does. Then add bullets that fit the PR. Each bullet stops once its point is made. No narration, file lists or failed attempts.
 
 ## Answering questions
 
