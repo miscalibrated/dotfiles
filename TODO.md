@@ -16,3 +16,4 @@ Repo notes only. Listed in `.chezmoiignore`, so chezmoi doesn't deploy it.
 ## mise
 
 - [ ] Review the tool list. Replace Bitwarden (`bitwarden`, `bitwarden-secrets-manager`) with another secrets tool.
+- [x] Install gopass with mise, pinned to major version 1 (`gopass = "1"`).

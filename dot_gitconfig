@@ -6,30 +6,28 @@
 	# hooks/post-checkout sets the VS Code Peacock color on clone, see vscode-color
 	templateDir = ~/.config/git/template
 [core]
-	editor = code
-    excludesfile = ~/.gitignore_global
+	editor = code --wait
+	excludesfile = ~/.gitignore_global
 [alias]
-    # `git log` with patches shown with difftastic.
-    dlog = -c diff.external=difft log --ext-diff
-    # Show the most recent commit with difftastic.
-    dshow = -c diff.external=difft show --ext-diff
-    # `git diff` with difftastic.
-    ddiff = -c diff.external=difft diff
-#[difftool "difftastic"]
+	# `git log` with patches shown with difftastic.
+	dlog = -c diff.external=difft log --ext-diff
+	# Show the most recent commit with difftastic.
+	dshow = -c diff.external=difft show --ext-diff
+	# `git diff` with difftastic.
+	ddiff = -c diff.external=difft diff
 [difftool "difft"]
-    cmd = difft "$MERGED" "$LOCAL" "abcdef1" "100644" "$REMOTE" "abcdef2" "100644"
+	cmd = difft "$MERGED" "$LOCAL" "abcdef1" "100644" "$REMOTE" "abcdef2" "100644"
 [difftool]
-    # Run the difftool immediately, don't ask 'are you sure' each time.
-    prompt = false
+	# Run the difftool immediately, don't ask 'are you sure' each time.
+	prompt = false
 [pager]
-    # Use a pager if the difftool output is larger than one screenful,
-    # consistent with the behaviour of `git diff`.
-    difftool = true
+	# Use a pager if the difftool output is larger than one screenful,
+	# consistent with the behaviour of `git diff`.
+	difftool = true
 [diff]
-    # Set difftastic as the default difftool, so we don't need to specify
-    # `-t difftastic` every time.
-    # tool = difftastic
-    tool = difft
+	# Set difftastic as the default difftool, so we don't need to specify
+	# `-t difftastic` every time.
+	tool = difft
 [credential "https://github.com"]
 	helper =
 	helper = !gh auth git-credential

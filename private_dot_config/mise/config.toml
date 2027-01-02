@@ -5,6 +5,7 @@ difftastic = "latest"
 bitwarden = "latest"
 bitwarden-secrets-manager = "latest"
 gh = "latest"
+gopass = "1" # latest 1.x.x
 aws-cli = "latest"
 terraform = "latest"
 terraform-docs = "latest"

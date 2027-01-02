@@ -17,13 +17,11 @@ command = "mise"
 args = ["exec", "powershell", "--", "pwsh", "-NoProfile"]
 {{- end }}
 
-#[diff]
-#command= "difft"
-#args = ["{{`{{ .Destination }}`}}", "{{`{{ .Target }}`}}"]
-#pager = "difft"
-#command = "code"
-#args = ["--wait", "--diff"]
-
 [diff]
-command = "git"
-args = ["difftool", "--no-prompt", "--no-index", "--", "{{`{{ .Destination }}`}}", "{{`{{ .Target }}`}}"]
+command = "difft"
+args = ["{{`{{ .Destination }}`}}", "{{`{{ .Target }}`}}"]
+pager = "less -+F --RAW-CONTROL-CHARS"
+
+[env]
+# keep difft colours when chezmoi diff output is piped
+DFT_COLOR = "always"
