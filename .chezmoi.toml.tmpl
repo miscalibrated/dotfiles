@@ -21,6 +21,8 @@ args = ["exec", "powershell", "--", "pwsh", "-NoProfile"]
 command = "difft"
 args = ["{{`{{ .Destination }}`}}", "{{`{{ .Target }}`}}"]
 pager = "less -+F --RAW-CONTROL-CHARS"
+# difft can't diff directories; skipped dirs still get created by apply
+exclude = ["dirs"]
 
 [env]
 # keep difft colours when chezmoi diff output is piped
